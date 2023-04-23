@@ -2,22 +2,20 @@ import 'dart:io';
 
 import 'package:andbora/components/dory_constants.dart';
 import 'package:andbora/components/dory_wigets.dart';
+import 'package:andbora/services/add_medicine_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'components/add_page_widget.dart';
 
-class AddAlarmPage extends StatefulWidget {
-  const AddAlarmPage({super.key, required this.medicineImage, required this.medicineName});
+class AddAlarmPage extends StatelessWidget {
+  AddAlarmPage({super.key, required this.medicineImage, required this.medicineName});
   final File? medicineImage;
   final String medicineName;
 
   @override
-  State<AddAlarmPage> createState() => _AddAlarmPageState();
-}
+  final service = AddMedicineService();
 
-class _AddAlarmPageState extends State<AddAlarmPage> {
-  final _alarms = <String>{'08:00', '13:00', '19:00'};
   // * 시분의 중복 검사를 위해 DateTime이 아닌 String으로 설정
   @override
   Widget build(BuildContext context) {
@@ -27,29 +25,22 @@ class _AddAlarmPageState extends State<AddAlarmPage> {
           Text("매일 복약 잊지 말아요!", style: Theme.of(context).textTheme.headlineLarge),
           const SizedBox(height: largeSpace),
           Expanded(
-              child: ListView(
-            children: alarmWidgets, // getter를 반환??
-          ))
+              // SetState가 아닌 listener로 화면 change
+              child: AnimatedBuilder(
+                  animation: service,
+                  builder: (context, _) {
+                    return ListView(
+                      children: alarmWidgets, // getter를 반환??
+                    );
+                  }))
         ]),
         bottomNavigationBar: BottomSubmitButton(onPressed: () {}, text: "완료"));
   }
 
   List<Widget> get alarmWidgets {
     final children = <Widget>[];
-    children.addAll(_alarms.map((alarmTimes) => AlarmBox(
-        time: alarmTimes,
-        onPressedMinus: () {
-          setState(() {
-            _alarms.remove(alarmTimes);
-          });
-        })));
-    children.add(AddAlarmButton(onPressed: () {
-      setState(() {
-        final now = DateTime.now();
-        final nowTime = DateFormat('HH:mm').format(now);
-        _alarms.add(nowTime);
-      });
-    }));
+    children.addAll(service.alarms.map((alarmTime) => AlarmBox(time: alarmTime, service: service)));
+    children.add(AddAlarmButton(service: service));
     return children;
   }
 }
@@ -58,19 +49,24 @@ class AlarmBox extends StatelessWidget {
   const AlarmBox({
     super.key,
     required this.time,
-    required this.onPressedMinus,
+    required this.service,
   });
 
-  final String time;
-  final VoidCallback onPressedMinus;
+  final time;
+  final AddMedicineService service;
   @override
   Widget build(BuildContext context) {
     // * 시간을 DateTime으로 변환 후, TimePickerBottomSheet에 전달
     // *
-    final initTime = DateFormat('HH:mm').parse(time);
     return Row(
       children: [
-        Expanded(flex: 1, child: IconButton(onPressed: onPressedMinus, icon: const Icon(CupertinoIcons.minus_circled))),
+        Expanded(
+            flex: 1,
+            child: IconButton(
+                onPressed: () {
+                  service.removeAlarm(time);
+                },
+                icon: const Icon(CupertinoIcons.minus_circled))),
         Expanded(
             flex: 5,
             child: TextButton(
@@ -79,7 +75,10 @@ class AlarmBox extends StatelessWidget {
                   showModalBottomSheet(
                       context: context,
                       builder: (context) {
-                        return TimePickerBottomSheet(initialDateTime: initTime);
+                        return TimePickerBottomSheet(
+                          initialTime: time,
+                          service: service,
+                        );
                       });
                 },
                 child: Text(time))),
@@ -89,21 +88,28 @@ class AlarmBox extends StatelessWidget {
 }
 
 class TimePickerBottomSheet extends StatelessWidget {
-  const TimePickerBottomSheet({
+  TimePickerBottomSheet({
     super.key,
-    required this.initialDateTime,
+    required this.initialTime,
+    required this.service,
   });
-  final DateTime initialDateTime;
+  final String initialTime;
+  final AddMedicineService service;
+  DateTime? _setDateTimes;
 
   @override
   Widget build(BuildContext context) {
+    final initialDateTime = DateFormat('HH:mm').parse(initialTime);
+
     return BottomSheetBody(
       children: [
         SizedBox(
           height: 200,
           child: CupertinoDatePicker(
             initialDateTime: initialDateTime,
-            onDateTimeChanged: (dateTime) {},
+            onDateTimeChanged: (dateTime) {
+              _setDateTimes = dateTime;
+            },
             mode: CupertinoDatePickerMode.time,
           ),
         ),
@@ -115,7 +121,9 @@ class TimePickerBottomSheet extends StatelessWidget {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                       textStyle: Theme.of(context).textTheme.subtitle1, primary: Colors.white, onPrimary: Colors.black),
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
                   child: const Text("취소"),
                 ),
               ),
@@ -129,7 +137,10 @@ class TimePickerBottomSheet extends StatelessWidget {
                             textStyle: Theme.of(context).textTheme.subtitle1,
                             primary: Colors.black,
                             onPrimary: Colors.white),
-                        onPressed: () {},
+                        onPressed: () {
+                          service.setAlarm(prevTime: initialTime, setTime: _setDateTimes ?? initialDateTime);
+                          Navigator.pop(context);
+                        },
                         child: const Text("선택")))),
           ],
         ),
@@ -141,10 +152,10 @@ class TimePickerBottomSheet extends StatelessWidget {
 class AddAlarmButton extends StatelessWidget {
   const AddAlarmButton({
     super.key,
-    required this.onPressed,
+    required this.service,
   });
 
-  final VoidCallback onPressed;
+  final AddMedicineService service;
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +163,7 @@ class AddAlarmButton extends StatelessWidget {
       style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
           textStyle: Theme.of(context).textTheme.subtitle1),
-      onPressed: onPressed,
+      onPressed: service.addNowAlarm,
       child: Row(
         children: const [
           Expanded(flex: 1, child: Icon(CupertinoIcons.plus_circle_fill)),
