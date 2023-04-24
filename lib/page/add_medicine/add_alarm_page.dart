@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:andbora/components/dory_constants.dart';
 import 'package:andbora/components/dory_wigets.dart';
+import 'package:andbora/models/medicine.dart';
 import 'package:andbora/services/add_medicine_service.dart';
+import 'package:andbora/services/dory_file_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -34,7 +36,20 @@ class AddAlarmPage extends StatelessWidget {
                     );
                   }))
         ]),
-        bottomNavigationBar: BottomSubmitButton(onPressed: () {}, text: "완료"));
+        bottomNavigationBar: BottomSubmitButton(
+            onPressed: () async {
+              String? imageFilePath;
+              if (medicineImage != null) {
+                imageFilePath = await saveImageToLocalDirectory(medicineImage!);
+              }
+
+              final medicine = Medicine(
+                id: 0,
+                name: medicineName,
+                imagePath: imageFilePath ?? "",
+              );
+            },
+            text: "완료"));
   }
 
   List<Widget> get alarmWidgets {
