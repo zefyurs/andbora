@@ -2,10 +2,21 @@ import 'package:andbora/components/dory_theme.dart';
 import 'package:andbora/page/add_medicine/add_medicine_page.dart';
 import 'package:andbora/page/history/history_page.dart';
 import 'package:andbora/page/today/today_page.dart';
+import 'package:andbora/repositories/dory_hive.dart';
+import 'package:andbora/services/dory_notification_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+final hive = DoryHive();
+
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final notification = DoryNotificationService();
+  notification.initializeTimeZone();
+  notification.initializeNotification();
+
+  hive.initializeHive();
   runApp(const MyApp());
 }
 
