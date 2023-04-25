@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:andbora/components/dory_constants.dart';
 import 'package:andbora/components/dory_wigets.dart';
+import 'package:andbora/main.dart';
 import 'package:andbora/models/medicine.dart';
+import 'package:andbora/repositories/medicine_repository.dart';
 import 'package:andbora/services/add_medicine_service.dart';
 import 'package:andbora/services/dory_file_service.dart';
 import 'package:flutter/cupertino.dart';
@@ -15,7 +17,6 @@ class AddAlarmPage extends StatelessWidget {
   final File? medicineImage;
   final String medicineName;
 
-  @override
   final service = AddMedicineService();
 
   // * 시분의 중복 검사를 위해 DateTime이 아닌 String으로 설정
@@ -44,10 +45,14 @@ class AddAlarmPage extends StatelessWidget {
               }
 
               final medicine = Medicine(
-                id: 0,
+                id: medicineRepository.newId,
+                // id: 1,
                 name: medicineName,
                 imagePath: imageFilePath ?? "",
               );
+              medicineRepository.addMedicine(medicine);
+
+              Navigator.popUntil(context, (route) => route.isFirst);
             },
             text: "완료"));
   }
@@ -67,7 +72,7 @@ class AlarmBox extends StatelessWidget {
     required this.service,
   });
 
-  final time;
+  final String time;
   final AddMedicineService service;
   @override
   Widget build(BuildContext context) {

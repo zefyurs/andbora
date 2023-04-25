@@ -5,10 +5,10 @@ class DoryHive {
   Future<void> initializeHive() async {
     await Hive.initFlutter();
     Hive.registerAdapter<Medicine>(MedicineAdapter());
-    await Hive.openBox<Medicine>(DoryHiveBox.medicines);
+    await Hive.openBox<Medicine>(DoryHiveBox.medicine);
   }
 }
 
 class DoryHiveBox {
-  static const String medicines = 'medicines';
+  static const String medicine = 'medicines';
 }

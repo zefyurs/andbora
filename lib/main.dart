@@ -3,20 +3,23 @@ import 'package:andbora/page/add_medicine/add_medicine_page.dart';
 import 'package:andbora/page/history/history_page.dart';
 import 'package:andbora/page/today/today_page.dart';
 import 'package:andbora/repositories/dory_hive.dart';
+import 'package:andbora/repositories/medicine_repository.dart';
 import 'package:andbora/services/dory_notification_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 final hive = DoryHive();
+final medicineRepository = MedicineRepository();
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final notification = DoryNotificationService();
-  notification.initializeTimeZone();
-  notification.initializeNotification();
+  // final notification = DoryNotificationService();
 
-  hive.initializeHive();
+  // await notification.initializeTimeZone();
+  // await notification.initializeNotification();
+
+  await hive.initializeHive();
   runApp(const MyApp());
 }
 
@@ -52,25 +55,18 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      child: SafeArea(
-        top: false,
-        child: Scaffold(
-          appBar: AppBar(
-            title: const Text("test"),
-            elevation: 8,
-          ),
-          body: _pages[_currentIndex],
-          floatingActionButton: FloatingActionButton(
-              onPressed: () {
-                _onAddMedicine();
-              },
-              child: const Icon(CupertinoIcons.add)),
-          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-          bottomNavigationBar: _buildButtonAppBar(),
-        ),
+    return Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: SafeArea(child: _pages[_currentIndex]),
       ),
+      floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            _onAddMedicine();
+          },
+          child: const Icon(CupertinoIcons.add)),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: _buildButtonAppBar(),
     );
   }
 
