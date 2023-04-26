@@ -7,20 +7,42 @@ import 'package:andbora/repositories/medicine_repository.dart';
 import 'package:andbora/services/dory_notification_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 final hive = DoryHive();
 final medicineRepository = MedicineRepository();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _initNotiSetting();
 
-  // final notification = DoryNotificationService();
-
-  // await notification.initializeTimeZone();
-  // await notification.initializeNotification();
+  final notification = DoryNotificationService();
+  await notification.initializeTimeZone();
+  await notification.initializeNotification();
 
   await hive.initializeHive();
   runApp(const MyApp());
+}
+
+final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+
+void _initNotiSetting() async {
+  const initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  const initializationSettingsIOS = DarwinInitializationSettings(
+    requestAlertPermission: false,
+    requestBadgePermission: false,
+    requestSoundPermission: false,
+  );
+
+  const initializationSettings = InitializationSettings(
+    android: initializationSettingsAndroid,
+    iOS: initializationSettingsIOS,
+  );
+
+  await flutterLocalNotificationsPlugin.initialize(
+    initializationSettings,
+  );
 }
 
 class MyApp extends StatelessWidget {

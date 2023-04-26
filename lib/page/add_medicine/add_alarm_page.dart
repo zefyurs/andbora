@@ -4,12 +4,12 @@ import 'package:andbora/components/dory_constants.dart';
 import 'package:andbora/components/dory_wigets.dart';
 import 'package:andbora/main.dart';
 import 'package:andbora/models/medicine.dart';
-import 'package:andbora/repositories/medicine_repository.dart';
 import 'package:andbora/services/add_medicine_service.dart';
 import 'package:andbora/services/dory_file_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'components/add_page_widget.dart';
 
 class AddAlarmPage extends StatelessWidget {
@@ -39,6 +39,8 @@ class AddAlarmPage extends StatelessWidget {
         ]),
         bottomNavigationBar: BottomSubmitButton(
             onPressed: () async {
+              showPermissonDenied(context, permisson: '알람');
+
               String? imageFilePath;
               if (medicineImage != null) {
                 imageFilePath = await saveImageToLocalDirectory(medicineImage!);

@@ -18,15 +18,15 @@ class DoryNotificationService {
   Future<void> initializeNotification() async {
     const initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    // const initializationSettingsIOS = IOSInitializationSettings(
-    //   requestAlertPermission: false,
-    //   requestBadgePermission: false,
-    //   requestSoundPermission: false,
-    // );
+    const initializationSettingsIOS = DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
 
     const initializationSettings = InitializationSettings(
       android: initializationSettingsAndroid,
-      // iOS: initializationSettingsIOS,
+      iOS: initializationSettingsIOS,
     );
 
     await notification.initialize(
@@ -96,11 +96,11 @@ class DoryNotificationService {
       importance: Importance.max,
       priority: Priority.max,
     );
-    // const ios = IOSNotificationDetails();
+    const ios = DarwinNotificationDetails();
 
     return NotificationDetails(
       android: android,
-      // iOS: ios,
+      iOS: ios,
     );
   }
 
