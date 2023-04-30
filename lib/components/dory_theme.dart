@@ -29,23 +29,23 @@ class DoryThemes {
       fontWeight: FontWeight.w400,
       // color: DoryColors.primaryColor,
     ),
-    subtitle1: TextStyle(
+    titleMedium: TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w500,
     ),
-    subtitle2: TextStyle(
+    titleSmall: TextStyle(
       fontSize: 16,
       fontWeight: FontWeight.w400,
     ),
-    bodyText1: TextStyle(
+    bodyLarge: TextStyle(
       fontSize: 15,
       fontWeight: FontWeight.w300,
     ),
-    bodyText2: TextStyle(
+    bodyMedium: TextStyle(
       fontSize: 14,
       fontWeight: FontWeight.w300,
     ),
-    button: TextStyle(
+    labelLarge: TextStyle(
       fontSize: 12,
       fontWeight: FontWeight.w300,
     ),

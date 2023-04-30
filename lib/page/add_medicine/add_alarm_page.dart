@@ -9,7 +9,6 @@ import 'package:andbora/services/dory_file_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'components/add_page_widget.dart';
 
 class AddAlarmPage extends StatelessWidget {
@@ -23,40 +22,57 @@ class AddAlarmPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(),
-        body: AddPageBody(children: <Widget>[
-          Text("매일 복약 잊지 말아요!", style: Theme.of(context).textTheme.headlineLarge),
-          const SizedBox(height: largeSpace),
-          Expanded(
-              // SetState가 아닌 listener로 화면 change
-              child: AnimatedBuilder(
-                  animation: service,
-                  builder: (context, _) {
-                    return ListView(
-                      children: alarmWidgets, // getter를 반환??
-                    );
-                  }))
-        ]),
-        bottomNavigationBar: BottomSubmitButton(
-            onPressed: () async {
-              showPermissonDenied(context, permisson: '알람');
+      appBar: AppBar(),
+      body: AddPageBody(children: <Widget>[
+        Text("매일 복약 잊지 말아요!", style: Theme.of(context).textTheme.headlineLarge),
+        const SizedBox(height: largeSpace),
+        Expanded(
+            // SetState가 아닌 listener로 화면 change
+            child: AnimatedBuilder(
+                animation: service,
+                builder: (context, _) {
+                  return ListView(
+                    children: alarmWidgets, // getter를 반환??
+                  );
+                }))
+      ]),
+      bottomNavigationBar: BottomSubmitButton(
+        onPressed: () async {
+          bool result = false;
 
-              String? imageFilePath;
-              if (medicineImage != null) {
-                imageFilePath = await saveImageToLocalDirectory(medicineImage!);
-              }
+          // 1. add alarm
+          for (var alarm in service.alarms) {
+            result = await notification.addNotification(
+              medicineId: medicineRepository.newId,
+              alarmTimeStr: alarm,
+              title: '$alarm 약 먹을 시간이예요',
+              body: '$medicineName 약 먹을 시간이예요',
+            );
+            if (!result) {
+              return showPermissonDenied(context, permisson: '알람');
+            }
+          }
 
-              final medicine = Medicine(
-                id: medicineRepository.newId,
-                // id: 1,
-                name: medicineName,
-                imagePath: imageFilePath ?? "",
-              );
-              medicineRepository.addMedicine(medicine);
+          // 2. save image (local dir)
+          String? imageFilePath;
+          if (medicineImage != null) {
+            imageFilePath = await saveImageToLocalDirectory(medicineImage!);
+          }
 
-              Navigator.popUntil(context, (route) => route.isFirst);
-            },
-            text: "완료"));
+          // 3. add medicine model (local DB, hive)
+          final medicine = Medicine(
+            id: medicineRepository.newId,
+            name: medicineName,
+            imagePath: imageFilePath ?? "",
+            alarms: service.alarms.toList(),
+          );
+          medicineRepository.addMedicine(medicine);
+
+          Navigator.popUntil(context, (route) => route.isFirst);
+        },
+        text: "완료",
+      ),
+    );
   }
 
   List<Widget> get alarmWidgets {
@@ -92,7 +108,7 @@ class AlarmBox extends StatelessWidget {
         Expanded(
             flex: 5,
             child: TextButton(
-                style: TextButton.styleFrom(textStyle: Theme.of(context).textTheme.subtitle2),
+                style: TextButton.styleFrom(textStyle: Theme.of(context).textTheme.titleSmall),
                 onPressed: () {
                   showModalBottomSheet(
                       context: context,
@@ -142,7 +158,7 @@ class TimePickerBottomSheet extends StatelessWidget {
                 height: submitButtonHeight,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                      textStyle: Theme.of(context).textTheme.subtitle1, primary: Colors.white, onPrimary: Colors.black),
+                      foregroundColor: Colors.black, backgroundColor: Colors.white, textStyle: Theme.of(context).textTheme.titleMedium),
                   onPressed: () {
                     Navigator.pop(context);
                   },
@@ -156,9 +172,7 @@ class TimePickerBottomSheet extends StatelessWidget {
                     height: submitButtonHeight,
                     child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                            textStyle: Theme.of(context).textTheme.subtitle1,
-                            primary: Colors.black,
-                            onPrimary: Colors.white),
+                            foregroundColor: Colors.white, backgroundColor: Colors.black, textStyle: Theme.of(context).textTheme.titleMedium),
                         onPressed: () {
                           service.setAlarm(prevTime: initialTime, setTime: _setDateTimes ?? initialDateTime);
                           Navigator.pop(context);
@@ -184,7 +198,7 @@ class AddAlarmButton extends StatelessWidget {
     return TextButton(
       style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
-          textStyle: Theme.of(context).textTheme.subtitle1),
+          textStyle: Theme.of(context).textTheme.titleMedium),
       onPressed: service.addNowAlarm,
       child: Row(
         children: const [

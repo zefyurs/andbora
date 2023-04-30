@@ -20,19 +20,22 @@ class MedicineAdapter extends TypeAdapter<Medicine> {
       id: fields[0] as int,
       name: fields[1] as String,
       imagePath: fields[2] as String,
+      alarms: (fields[3] as List).cast<String>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, Medicine obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
       ..write(obj.name)
       ..writeByte(2)
-      ..write(obj.imagePath);
+      ..write(obj.imagePath)
+      ..writeByte(3)
+      ..write(obj.alarms);
   }
 
   @override

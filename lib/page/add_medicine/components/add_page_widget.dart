@@ -35,7 +35,7 @@ class BottomSubmitButton extends StatelessWidget {
           child: ElevatedButton(
             // onPressed: _nameController.text.isEmpty ? null : _onAddAlarmPage,
             onPressed: onPressed,
-            style: ElevatedButton.styleFrom(textStyle: Theme.of(context).textTheme.subtitle1),
+            style: ElevatedButton.styleFrom(textStyle: Theme.of(context).textTheme.titleMedium),
             child: Text(text),
           ),
         ),

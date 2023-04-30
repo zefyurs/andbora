@@ -9,12 +9,14 @@ import 'package:timezone/timezone.dart' as tz;
 final notification = FlutterLocalNotificationsPlugin();
 
 class DoryNotificationService {
+  /// *  앱에서 시간대를 올바르게 초기화하고 사용할 수 있도록 합니다. 이렇게 하면, 사용자의 기기에 따라 올바른 시간대 정보를 처리하고 표시할 수 있습니다.
   Future<void> initializeTimeZone() async {
     tz.initializeTimeZones();
     final timeZoneName = await FlutterNativeTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(timeZoneName));
   }
 
+  /// * 앱에서 알림 기능을 초기화하고 사용할 수 있도록 설정
   Future<void> initializeNotification() async {
     const initializationSettingsAndroid = AndroidInitializationSettings('@mipmap/ic_launcher');
 

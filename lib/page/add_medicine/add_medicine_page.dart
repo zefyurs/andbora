@@ -47,7 +47,7 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
             ),
           ),
           const SizedBox(height: largeSpace + regularSpace),
-          Text("약이름", style: Theme.of(context).textTheme.subtitle1),
+          Text("약이름", style: Theme.of(context).textTheme.titleMedium),
           TextFormField(
             controller: _nameController,
             maxLength: 20,

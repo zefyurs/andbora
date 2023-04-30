@@ -10,5 +10,5 @@ class DoryHive {
 }
 
 class DoryHiveBox {
-  static const String medicine = 'medicines';
+  static const String medicine = 'medicines1';
 }
