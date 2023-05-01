@@ -9,6 +9,7 @@ import 'package:andbora/services/dory_file_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../bottom_sheet/time_setting_bottomsheet.dart';
 import 'components/add_page_widget.dart';
 
 class AddAlarmPage extends StatelessWidget {
@@ -113,73 +114,18 @@ class AlarmBox extends StatelessWidget {
                   showModalBottomSheet(
                       context: context,
                       builder: (context) {
-                        return TimePickerBottomSheet(
+                        return TimeSettingButtomSheet(
                           initialTime: time,
-                          service: service,
                         );
-                      });
+                      }).then((value) {
+                    if (value == null || value is! DateTime) return;
+                    service.setAlarm(
+                      prevTime: time,
+                      setTime: value,
+                    );
+                  });
                 },
                 child: Text(time))),
-      ],
-    );
-  }
-}
-
-class TimePickerBottomSheet extends StatelessWidget {
-  TimePickerBottomSheet({
-    super.key,
-    required this.initialTime,
-    required this.service,
-  });
-  final String initialTime;
-  final AddMedicineService service;
-  DateTime? _setDateTimes;
-
-  @override
-  Widget build(BuildContext context) {
-    final initialDateTime = DateFormat('HH:mm').parse(initialTime);
-
-    return BottomSheetBody(
-      children: [
-        SizedBox(
-          height: 200,
-          child: CupertinoDatePicker(
-            initialDateTime: initialDateTime,
-            onDateTimeChanged: (dateTime) {
-              _setDateTimes = dateTime;
-            },
-            mode: CupertinoDatePickerMode.time,
-          ),
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: SizedBox(
-                height: submitButtonHeight,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      foregroundColor: Colors.black, backgroundColor: Colors.white, textStyle: Theme.of(context).textTheme.titleMedium),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Text("취소"),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-                child: SizedBox(
-                    height: submitButtonHeight,
-                    child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            foregroundColor: Colors.white, backgroundColor: Colors.black, textStyle: Theme.of(context).textTheme.titleMedium),
-                        onPressed: () {
-                          service.setAlarm(prevTime: initialTime, setTime: _setDateTimes ?? initialDateTime);
-                          Navigator.pop(context);
-                        },
-                        child: const Text("선택")))),
-          ],
-        ),
       ],
     );
   }
@@ -209,6 +155,7 @@ class AddAlarmButton extends StatelessWidget {
     );
   }
 }
+
 
 // medicineImage == null ? Container() : Image.file(medicineImage!),
 // Text(medicineName),

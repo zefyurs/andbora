@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class DoryThemes {
   static ThemeData get lightTheme => ThemeData(
       useMaterial3: true,
-      colorSchemeSeed: Colors.red,
+      colorSchemeSeed: Colors.indigo,
       fontFamily: 'GmarketSansTTF',
       splashColor: Colors.white,
       textTheme: _textTheme,

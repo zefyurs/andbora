@@ -3,6 +3,8 @@ import 'package:hive/hive.dart';
 part 'medicine.g.dart';
 
 @HiveType(typeId: 1)
+
+// Key 값을 받아오기 위해서 Hive
 class Medicine extends HiveObject {
   Medicine({required this.id, required this.name, required this.imagePath, required this.alarms});
 
