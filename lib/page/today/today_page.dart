@@ -1,13 +1,10 @@
-import 'dart:io';
-
-import 'package:andbora/components/dory_page_route.dart';
-import 'package:andbora/models/medicine_alarm.dart';
-import 'package:andbora/page/bottom_sheet/time_setting_bottomsheet.dart';
-import 'package:andbora/page/today/today_empty_widget.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:andbora/models/medicine_history.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import 'today_empty_widget.dart';
+import 'today_take_tile.dart';
+import '../../models/medicine_alarm.dart';
 import '../../main.dart';
 import '../../models/medicine.dart';
 
@@ -37,7 +34,6 @@ class TodayPage extends StatelessWidget {
   Widget _bulidMedicineListView(context, Box<Medicine> box, _) {
     final medicines = box.values.toList();
     final medicineAlarms = <MedicineAlarm>[];
-
     if (medicines.isEmpty) {
       return const TodayEmpty();
     }
@@ -65,11 +61,7 @@ class TodayPage extends StatelessWidget {
                   ),
               itemCount: medicineAlarms.length,
               itemBuilder: (context, index) {
-                return Column(
-                  children: [
-                    MedicineListTile(medicineAlarm: medicineAlarms[index]),
-                  ],
-                );
+                return _buildListTile(medicineAlarms[index]);
               }),
         ),
         const Divider(
@@ -79,107 +71,38 @@ class TodayPage extends StatelessWidget {
       ],
     );
   }
-}
 
-class MedicineListTile extends StatelessWidget {
-  const MedicineListTile({
-    super.key,
-    required this.medicineAlarm,
-  });
-  final MedicineAlarm medicineAlarm;
+  Widget _buildListTile(MedicineAlarm medicineAlarm) {
+    return ValueListenableBuilder(
+        // * medicineBox의 변화를 감지하여, builder를 호출
+        valueListenable: historyRepository.historyBox.listenable(),
+        builder: (context, Box<MedicineHistory> historyBox, _) {
+          if (historyBox.values.isEmpty) {
+            print('박스가 비어있을때 beforeTakeTile 호출');
+            return BeforeTakeTile(medicineAlarm: medicineAlarm);
+          }
 
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: medicineAlarm.imagePath == null
-              ? null
-              : () {
-                  Navigator.push(context, FadePageRoute(page: ImageDetailPage(medicineAlarm: medicineAlarm)));
-                },
-          child: CircleAvatar(
-            radius: 40,
-            foregroundImage: medicineAlarm.imagePath == null ? null : FileImage(File(medicineAlarm.imagePath)),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            // mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '🕰️ ${medicineAlarm.alarmTime}',
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(medicineAlarm.name),
-                  TileActionButton(onTap: () {}, title: '지금'),
-                  const Text('I'),
-                  TileActionButton(
-                      onTap: () {
-                        showModalBottomSheet(
-                          context: context,
-                          builder: (context) => TimeSettingButtomSheet(
-                            initialTime: medicineAlarm.alarmTime,
-                          ),
-                        ).then((value) => print(value));
-                      },
-                      title: '아까'),
-                  const Text('먹었어요'),
-                ],
-              )
-            ],
-          ),
-        ),
-        CupertinoButton(
-            onPressed: () {
-              medicineRepository.deleteMedicine(medicineAlarm.key);
-            },
-            child: const Icon(CupertinoIcons.ellipsis_vertical))
-      ],
-    );
+          final todayTakeHistory = historyBox.values.singleWhere(
+            (history) =>
+                history.medicineId == medicineAlarm.id &&
+                history.alarmTime == medicineAlarm.alarmTime &&
+                isToday(history.takeTime, DateTime.now()),
+            orElse: () => MedicineHistory(
+              medicineId: -1,
+              alarmTime: '',
+              takeTime: DateTime.now(),
+            ),
+          );
+          print(todayTakeHistory);
+          if (todayTakeHistory.medicineId == -1 && todayTakeHistory.alarmTime == '') {
+            return BeforeTakeTile(medicineAlarm: medicineAlarm);
+          }
+
+          return AfterTakeTile(medicineAlarm: medicineAlarm, medicineHistory: todayTakeHistory);
+        });
   }
-}
 
-class ImageDetailPage extends StatelessWidget {
-  const ImageDetailPage({
-    super.key,
-    required this.medicineAlarm,
-  });
-
-  final MedicineAlarm medicineAlarm;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-        appBar: AppBar(
-          leading: const CloseButton(),
-        ),
-        body: Center(child: Image.file(File(medicineAlarm.imagePath))));
-  }
-}
-
-class TileActionButton extends StatelessWidget {
-  const TileActionButton({super.key, required this.onTap, required this.title});
-
-  final VoidCallback onTap;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final textStyle = TextStyle(fontSize: 16, fontWeight: FontWeight.w500);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Text(title, style: textStyle),
-      ),
-    );
+  bool isToday(DateTime source, DateTime destination) {
+    return source.year == destination.year && source.month == destination.month && source.day == destination.day;
   }
 }

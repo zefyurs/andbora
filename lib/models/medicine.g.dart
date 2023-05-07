@@ -43,8 +43,5 @@ class MedicineAdapter extends TypeAdapter<Medicine> {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is MedicineAdapter &&
-          runtimeType == other.runtimeType &&
-          typeId == other.typeId;
+      identical(this, other) || other is MedicineAdapter && runtimeType == other.runtimeType && typeId == other.typeId;
 }

@@ -8,13 +8,19 @@ class TimeSettingButtomSheet extends StatelessWidget {
   const TimeSettingButtomSheet({
     super.key,
     required this.initialTime,
+    this.submitTitle = '선택',
+    this.bottomWidget,
   });
   final String initialTime;
+  final String submitTitle;
+  final Widget? bottomWidget;
   // final AddMedicineService service;
 
   @override
   Widget build(BuildContext context) {
-    final initialDateTime = DateFormat('HH:mm').parse(initialTime);
+    final intialTimeData = DateFormat('HH:mm').parse(initialTime);
+    final now = DateTime.now();
+    final initialDateTime = DateTime(now.year, now.month, now.day, intialTimeData.hour, intialTimeData.minute);
     DateTime setDateTimes = initialDateTime;
 
     return BottomSheetBody(
@@ -29,6 +35,12 @@ class TimeSettingButtomSheet extends StatelessWidget {
             mode: CupertinoDatePickerMode.time,
           ),
         ),
+        const SizedBox(height: 8),
+        if (bottomWidget != null) bottomWidget!,
+        if (bottomWidget != null)
+          const SizedBox(
+            height: 20,
+          ),
         Row(
           children: [
             Expanded(
@@ -58,7 +70,7 @@ class TimeSettingButtomSheet extends StatelessWidget {
                         onPressed: () {
                           Navigator.pop(context, setDateTimes);
                         },
-                        child: const Text("선택")))),
+                        child: Text(submitTitle)))),
           ],
         ),
       ],
